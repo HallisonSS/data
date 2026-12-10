@@ -13,7 +13,7 @@ services:
       - assist
     
     healthcheck:
-      test: ["CMD","pg_isready","-U","assist"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -25,6 +25,12 @@ services:
       - redisdata:/data
     networks: 
       - assist
+
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a \"$$REDIS_PASSWORD\" --no-auth-warning ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10  
       
 volumes:
   pgdata:
